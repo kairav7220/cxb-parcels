@@ -7,7 +7,7 @@ use axum::{
 };
 use parcels_core::{Parcel, ParcelStore, Status};
 use serde::Deserialize;
-use std::path::PathBuf;
+use std::path::{Component, PathBuf};
 use std::sync::{Arc, Mutex};
 use tokio::net::TcpListener;
 use tower_http::services::{ServeDir, ServeFile};
@@ -32,7 +32,7 @@ async fn main() -> Result<()> {
     let store = ParcelStore::load("parcels.json")?;
     let shared_state: SharedStore = Arc::new(Mutex::new(store));
 
-    let ui_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parcels-ui/dist");
+    let ui_dir = ui_dir();
     let ui_index = ui_dir.join("index.html");
     if !ui_index.exists() {
         println!(
@@ -48,11 +48,26 @@ async fn main() -> Result<()> {
         .with_state(shared_state)
         .fallback_service(ServeDir::new(&ui_dir).fallback(ServeFile::new(ui_index)));
 
-    let listener = TcpListener::bind("127.0.0.1:3000").await?;
-    println!("CXB Parcels server running at http://127.0.0.1:3000");
+    let host = std::env::var("HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
+    let port = std::env::var("PORT").unwrap_or_else(|_| "3000".to_string());
+    let listener = TcpListener::bind(format!("{host}:{port}")).await?;
+    println!("CXB Parcels server running at http://{host}:{port}");
 
     axum::serve(listener, app).await?;
     Ok(())
+}
+
+fn ui_dir() -> PathBuf {
+    let raw = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../parcels-ui/dist");
+    raw.components().fold(PathBuf::new(), |mut acc, component| {
+        match component {
+            Component::ParentDir => {
+                acc.pop();
+            }
+            other => acc.push(other.as_os_str()),
+        }
+        acc
+    })
 }
 
 async fn health_check() -> &'static str {
