@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f1e9da" />
+    <meta name="description" content="CXB Parcels front desk — book parcels, follow every handoff, and see the day's ledger." />
+    <title>CXB Parcels · Front Desk Manifest</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1a14'/%3E%3Cpath d='M8 12.5 16 8l8 4.5v9L16 26l-8-4.5zM8 12.5 16 17l8-4.5M16 17v9' fill='none' stroke='%23f1e9da' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="min-h-screen font-sans text-ink antialiased">
+    <div class="airmail h-2 w-full" aria-hidden="true"></div>
+    <div class="mx-auto w-full max-w-6xl px-5 pb-14 sm:px-8">
+      <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b-2 border-ink pb-6 pt-8">
+        <div>
+          <p class="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-ink-soft">
+            CXB Parcels <span aria-hidden="true">·</span> Front desk
+          </p>
+          <h1 class="mt-2 font-display text-[2.75rem] font-black leading-[0.95] tracking-tight sm:text-6xl">
+            Parcel <em class="font-normal italic tracking-normal text-postal">manifest</em>
+          </h1>
+        </div>
+        <div class="flex flex-col items-start gap-2 sm:items-end">
+          <p
+            id="api-status"
+            class="inline-flex items-center gap-2 rounded-[3px] border border-rule bg-card px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft"
+          >
+            <span id="api-dot" class="h-1.5 w-1.5 rounded-full bg-rule" aria-hidden="true"></span>
+            <span id="api-label">Checking API</span>
+          </p>
+          <p id="today" class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft"></p>
+        </div>
+      </header>
+
+      <section aria-label="Ledger summary" class="grid grid-cols-2 gap-y-5 border-b border-rule py-5 sm:grid-cols-4 sm:gap-y-0">
+        <div class="sm:px-5 sm:first:pl-0">
+          <p class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft">In the ledger</p>
+          <p id="stat-total" class="mt-1.5 font-display text-3xl font-bold leading-none tabular-nums sm:text-4xl">—</p>
+        </div>
+        <div class="border-l border-rule pl-5 sm:px-5">
+          <p class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft">In transit</p>
+          <p id="stat-transit" class="mt-1.5 font-display text-3xl font-bold leading-none tabular-nums text-ochre sm:text-4xl">—</p>
+        </div>
+        <div class="sm:border-l sm:border-rule sm:px-5">
+          <p class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft">Delivered</p>
+          <p id="stat-delivered" class="mt-1.5 font-display text-3xl font-bold leading-none tabular-nums text-forest sm:text-4xl">—</p>
+        </div>
+        <div class="border-l border-rule pl-5 sm:border-l sm:px-5 sm:pr-0">
+          <p class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft">Freight booked</p>
+          <p id="stat-revenue" class="mt-1.5 font-display text-3xl font-bold leading-none tabular-nums sm:text-4xl">—</p>
+        </div>
+      </section>
+
+      <main class="grid gap-10 pt-8 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-12">
+        <section aria-labelledby="manifest-heading">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft">Live inventory</p>
+              <h2 id="manifest-heading" class="mt-1 font-display text-3xl font-bold tracking-tight">Waybills</h2>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <label for="search" class="sr-only">Search parcels by ID, sender, or destination</label>
+              <input id="search" type="search" placeholder="Search ID, sender, city" autocomplete="off" class="field" />
+            </div>
+          </div>
+
+          <div
+            id="filters"
+            class="mt-4 flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter parcels by status"
+          ></div>
+
+          <div id="manifest" class="mt-5 space-y-4"></div>
+        </section>
+
+        <aside aria-labelledby="book-heading">
+          <form
+            id="book-form"
+            class="rounded-[4px] border border-rule bg-card p-6 shadow-[5px_5px_0_0_rgba(205,191,167,0.55)] lg:sticky lg:top-6"
+          >
+            <p class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft">New waybill</p>
+            <h2 id="book-heading" class="mt-1 font-display text-3xl font-bold tracking-tight">Book a parcel</h2>
+            <p class="mt-1 text-sm text-ink-soft">₹50 base fare, plus ₹35 for every kilogram.</p>
+
+            <div class="mt-6 space-y-5">
+              <div>
+                <label for="new-id" class="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft"
+                  >Parcel ID</label
+                >
+                <input
+                  id="new-id"
+                  name="id"
+                  type="text"
+                  required
+                  maxlength="40"
+                  placeholder="CXB-103"
+                  autocomplete="off"
+                  class="field mt-1"
+                />
+              </div>
+              <div>
+                <label for="new-sender" class="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft"
+                  >Sender</label
+                >
+                <input
+                  id="new-sender"
+                  name="sender"
+                  type="text"
+                  required
+                  maxlength="80"
+                  placeholder="Aarav"
+                  autocomplete="off"
+                  class="field mt-1"
+                />
+              </div>
+              <div>
+                <label
+                  for="new-destination"
+                  class="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft"
+                  >Destination</label
+                >
+                <input
+                  id="new-destination"
+                  name="destination"
+                  type="text"
+                  required
+                  maxlength="80"
+                  placeholder="Shimla"
+                  autocomplete="off"
+                  class="field mt-1"
+                />
+              </div>
+              <div>
+                <label for="new-weight" class="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft"
+                  >Weight (kg)</label
+                >
+                <input
+                  id="new-weight"
+                  name="weight_kg"
+                  type="number"
+                  required
+                  min="0.01"
+                  step="any"
+                  inputmode="decimal"
+                  placeholder="2.5"
+                  class="field mt-1"
+                />
+              </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between gap-4 border-y border-dashed border-rule py-3">
+              <span class="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink-soft">Estimated freight</span>
+              <span id="estimate" class="font-mono text-lg font-semibold tabular-nums" aria-live="polite">₹—</span>
+            </div>
+
+            <p
+              id="form-error"
+              role="alert"
+              class="mt-3 hidden rounded-[3px] border border-stamp/30 bg-stamp/10 px-3 py-2 text-sm text-stamp"
+            ></p>
+
+            <button
+              id="submit-btn"
+              type="submit"
+              class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[3px] bg-ink px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-paper transition-colors hover:bg-postal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-postal disabled:cursor-progress disabled:opacity-60"
+            >
+              <span id="submit-label">Add to manifest</span>
+              <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                <path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </form>
+        </aside>
+      </main>
+
+      <footer
+        class="mt-14 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-soft"
+      >
+        <p>CXB Parcels <span aria-hidden="true">·</span> Front desk ledger</p>
+        <p>Local API <span aria-hidden="true">·</span> <span class="text-ink">/parcels</span></p>
+      </footer>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

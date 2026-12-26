@@ -1,0 +1,13 @@
+[package]
+name = "parcels-server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+parcels-core = { version = "0.1.0", path = "../parcels-core" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs"] }

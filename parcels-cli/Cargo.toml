@@ -1,0 +1,13 @@
+[package]
+name = "parcels-cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+parcels-core = { path = "../parcels-core" }
+
+[[bin]]
+name = "parcels"
+path = "src/main.rs"

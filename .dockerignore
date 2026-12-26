@@ -1,0 +1,20 @@
+# Version control and editors
+.git/
+.idea/
+.github/
+
+# Rust build output
+target/
+**/*.pdb
+
+# Frontend dependencies and build output
+parcels-ui/node_modules/
+parcels-ui/dist/
+
+# Local runtime data, logs, and secrets
+parcels.json
+test_parcels_temp.json
+*.log
+.env
+.env.*
+!.env.example

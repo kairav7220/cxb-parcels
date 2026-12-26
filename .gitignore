@@ -1,0 +1,21 @@
+# Rust build output
+/target
+**/*.rs.bk
+*.pdb
+
+# Local runtime data
+parcels.json
+test_parcels_temp.json
+
+# Frontend dependencies and build output
+node_modules/
+parcels-ui/dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# Environment and OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
