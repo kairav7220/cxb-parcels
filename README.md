@@ -8,6 +8,9 @@
   <a href="https://github.com/kairav7220/cxb-parcels" target="_blank">
     <img src="https://img.shields.io/badge/Repo-GitHub-000000?logo=github&logoColor=white" alt="Repository"/>
   </a>
+  <a href="https://cxb-parcels.vercel.app" target="_blank">
+    <img src="https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white" alt="Live Demo"/>
+  </a>
   <a href="#quick-start">
     <img src="https://img.shields.io/badge/Run-localhost%3A3000-1f4b99" alt="Run locally"/>
   </a>
@@ -23,6 +26,7 @@
   <a href="#data-and-pricing">Data</a> •
   <a href="#configuration">Configuration</a> •
   <a href="#docker">Docker</a> •
+  <a href="#deployment">Deployment</a> •
   <a href="#project-structure">Structure</a>
 </p>
 
@@ -35,6 +39,7 @@
   <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite"/>
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS"/>
   <img src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white" alt="Docker"/>
+  <img src="https://img.shields.io/badge/Vercel-Container-000000?logo=vercel&logoColor=white" alt="Vercel"/>
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"/>
 </p>
 
@@ -203,6 +208,12 @@ docker run --rm -p 3000:3000 -v parcels-data:/data parcels-server
 ```
 
 Open `http://127.0.0.1:3000`. The image builds the UI with Node 22, compiles the release server binary, and copies both into `debian:bookworm-slim`. It sets `HOST=0.0.0.0` so the port can be published, and runs from `/data`, where `parcels.json` lives — mount a volume there to keep the ledger across containers.
+
+## Deployment
+
+Live at **[cxb-parcels.vercel.app](https://cxb-parcels.vercel.app)**. Vercel auto-detects the root `Dockerfile` as the **Container** preset, the server binds to `0.0.0.0:$PORT` (`PORT=3000` is set in the project environment variables), and every push to `master` triggers a production deployment.
+
+The container filesystem is ephemeral, so `parcels.json` starts empty and edits do not survive instance replacement or redeploys. That is fine for a demo; a ledger that must persist needs an external store such as Upstash Redis.
 
 ## Project Structure
 
