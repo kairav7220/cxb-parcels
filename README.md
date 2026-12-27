@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/kairav7220/cxb-parcels" target="_blank">
+  <a href="https://cxb-parcels.vercel.app" target="_blank">
     <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=200&section=header&text=CXB%20Parcels&fontSize=55&fontAlignY=35&desc=Rust%20%2B%20Axum%20%E2%80%94%20Clap%20CLI%20%E2%80%94%20Tailwind%20TypeScript%20UI&descAlignY=55" />
   </a>
 </p>
